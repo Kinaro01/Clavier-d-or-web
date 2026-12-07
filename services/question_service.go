@@ -23,24 +23,45 @@ func Rechercher_question(v_id_save int64, v_id_controle_sauvegarde_theme int64) 
 
 
 
-func Resultat_question(v_choix_reponse_utilisateur string, q models.Question, v_id_save int64) bool{
-	var resultat bool
-	// test si résultat = bon ou pas
-	if v_choix_reponse_utilisateur == q.Est_correct {
-		resultat = true
-		Base_donnees().QueryRow("UPDATE sauvegardeQuestion SET complete = 1 WHERE sauvegardeQuestion.question_id = ?", q.Id)
-		Base_donnees().QueryRow("UPDATE sauvegardeTheme SET theme_demarre = 1 WHERE sauvegardeTheme.theme_id = ? AND sauvegardeTheme.sauvegarde_id = ?", q.Theme_id, v_id_save)
-		Base_donnees().QueryRow("UPDATE sauvegardeQuestion SET score_question = 5 WHERE sauvegardeQuestion.question_id = ?", q.Id)
-	} else {
-		resultat = false
-		Base_donnees().QueryRow("UPDATE sauvegardeQuestion SET complete = 1 WHERE sauvegardeQuestion.question_id = ?", q.Id)
-		Base_donnees().QueryRow("UPDATE sauvegardeTheme SET theme_demarre = 1 WHERE sauvegardeTheme.theme_id = ? AND sauvegardeTheme.sauvegarde_id = ?", q.Theme_id, v_id_save)
-	}
-	return resultat
-}
+func Resultat_question(choix string, q models.Question, idSauvegarde int64, idSauvegardeTheme int64) (bool) {
+    db := Base_donnees()
+    defer db.Close()
 
-//func Passer_question(q models.Question, v_id_save int64) bool{
-	//Base_donnees().QueryRow("UPDATE sauvegardeQuestion SET complete = 1 WHERE sauvegardeQuestion.question_id = ?", q.Id)
-	//Base_donnees().QueryRow("UPDATE sauvegardeTheme SET theme_demarre = 1 WHERE sauvegardeTheme.theme_id = ? AND sauvegardeTheme.sauvegarde_id = ?", q.Theme_id, v_id_save)
-	//return false
-//}
+    tx, err := db.Begin()
+    if err != nil {
+        return false
+    }
+    defer tx.Rollback()
+
+    correcte := choix == q.Est_correct
+    score := 0
+    if correcte {
+        score = 5
+    }
+
+    // Modifie uniquement la progression de ce joueur, dans ce thème.
+    resultat, err := tx.Exec(`UPDATE sauvegardeQuestion SET complete = 1, score_question = ? WHERE sauvegarde_id = ? AND sauvegarde_id_theme = ? AND question_id = ? AND complete = 0`, score, idSauvegarde, idSauvegardeTheme, q.Id)
+    if err != nil {
+        return false
+    }
+
+    lignesModifiees, err := resultat.RowsAffected()
+    if err != nil {
+        return false
+    }
+    if lignesModifiees == 0 {
+        return false
+    }
+
+	
+    _, err = tx.Exec(`UPDATE sauvegardeTheme SET theme_demarre = 1 WHERE id = ? AND sauvegarde_id = ? AND theme_id = ?`, idSauvegardeTheme, idSauvegarde, q.Theme_id)
+    if err != nil {
+        return false
+    }
+
+    if err := tx.Commit(); err != nil {
+        return false
+    }
+
+    return correcte
+}
