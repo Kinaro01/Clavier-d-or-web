@@ -25,7 +25,7 @@ export default function ConnexionScreen() {
       router.push("/accueil");
     } catch (error) {
       if (error instanceof Error && "status" in error && error.status === 404) {
-        router.push("/inscription");
+        setMessage("Pseudo invalide.");
         return;
       }
 
