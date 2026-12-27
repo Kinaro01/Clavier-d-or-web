@@ -1,62 +1,65 @@
 import { useState } from "react";
-import { Text, TextInput, Button } from "react-native";
+import { Button, Text, TextInput } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { Link, useRouter } from "expo-router";
 import { connexion } from "../services/api";
-import { Link, useRouter } from 'expo-router';
-
 
 export default function ConnexionScreen() {
-
-  const [pseudo, setPseudo] = useState("")
-  const [message, setMessage] = useState("")
-  const [erreur, setErreur] = useState("")
-
+  const [pseudo, setPseudo] = useState("");
+  const [message, setMessage] = useState("");
   const router = useRouter();
 
   const validerPseudo = async () => {
-    if (pseudo.trim() === "") {
-        setErreur("Veuillez entrer un pseudo");
-        return;
+    const pseudoSaisi = pseudo.trim();
+
+    if (pseudoSaisi === "") {
+      setMessage("Veuillez entrer un pseudo.");
+      return;
     }
+
+    setMessage("");
 
     try {
-        setErreur("");
-
-        const response = await connexion(pseudo);
-
-        setPseudo("");
-        router.push("/accueil");
-
+      await connexion(pseudoSaisi);
+      setPseudo("");
+      router.push("/accueil");
     } catch (error) {
-        setErreur("Erreur lors de la connexion");
-        console.error(error);
+      if (error instanceof Error && "status" in error && error.status === 404) {
+        router.push("/inscription");
+        return;
+      }
+
+      setMessage(
+        error instanceof Error && error.message
+          ? error.message
+          : "Impossible de contacter le serveur.",
+      );
+      console.error("Erreur de connexion :", error);
     }
-};
+  };
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView>
-        <Text> Bienvenue dans le clavier d'or ! (mobile)</Text>
+    <SafeAreaView>
+      <Text>Bienvenue dans le Clavier d'or ! (Mobile)</Text>
+      <Text>Connexion</Text>
 
-        <TextInput
-          placeholder="Entrez votre pseudo"
-          value={pseudo}
-          onChangeText={setPseudo}
-        />
+      <TextInput
+        placeholder="Entrez votre pseudo"
+        value={pseudo}
+        onChangeText={setPseudo}
+      />
 
-        <Button
-          title="Se connecter"
-          onPress={validerPseudo}
-        />
+      <Button title="Se connecter" onPress={validerPseudo} />
 
-        <Text>{erreur}</Text>
+      <Text>{message}</Text>
 
-        <Link href="/inscription">
-          <Text>Pas de compte ? Inscrivez vous</Text>
-        </Link>
-
-
-      </SafeAreaView>
+      <Link href="/inscription">
+        <Text>
+          Pas de compte ?<Text> Inscrivez vous</Text>
+        </Text>
+      </Link>
+    </SafeAreaView>
     </SafeAreaProvider>
   );
 }

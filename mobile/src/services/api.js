@@ -1,12 +1,12 @@
 // Adresse du backend Go
-const API_URL = "http://10.162.128.1:8080";
+const API_URL = "http://192.168.1.30:8080";
 
 // fonction générique qui sert de base pour les autres appels
 async function apiRequest(endpoint, options = {}) {
     const response = await fetch(`${API_URL}${endpoint}`, {
-        header: {
+        headers: {
             "Content-Type": "application/json",
-            ...options.header
+            ...options.headers
         }, 
         ...options
     });
@@ -14,7 +14,9 @@ async function apiRequest(endpoint, options = {}) {
     const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(data.message || "Une erreur est survenue");
+        const error = new Error(data.message || "Une erreur est survenue");
+        error.status = response.status;
+        throw error;
     }
 
     return data
