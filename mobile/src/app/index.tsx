@@ -20,9 +20,13 @@ export default function ConnexionScreen() {
     setMessage("");
 
     try {
-      await connexion(pseudoSaisi);
+      const data = await connexion(pseudoSaisi);
       setPseudo("");
-      router.push("/accueil");
+      router.push({
+        pathname: "/accueil",
+        // transmission de l'id de la save vers la page d'accueil 
+        params: { id_sauvegarde: String(data.id_sauvegarde) },
+      });
     } catch (error) {
       if (error instanceof Error && "status" in error && error.status === 404) {
         setMessage("Pseudo invalide.");

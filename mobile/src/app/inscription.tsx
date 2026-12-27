@@ -20,9 +20,13 @@ export default function InscriptionScreen() {
     setMessage("");
 
     try {
-      await inscription(pseudoSaisi);
+      const data = await inscription(pseudoSaisi);
       setPseudo("");
-      router.push("/accueil");
+      router.push({
+        pathname: "/accueil",
+        // transmission de l'id de la save vers la page d'accueil 
+        params: { id_sauvegarde: String(data.id_sauvegarde) },
+      });
     } catch (error) {
       setMessage(
         error instanceof Error && error.message
