@@ -1,57 +1,57 @@
 import { useState } from "react";
-import { Text, TextInput, Button } from "react-native";
+import { Button, Text, TextInput } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { Link, useRouter } from "expo-router";
 import { inscription } from "../services/api";
-import { useRouter } from 'expo-router';
 
-
-export default function ConnexionScreen() {
-
-  const [pseudo, setPseudo] = useState("")
-  const [message, setMessage] = useState("")
-  const [erreur, setErreur] = useState("")
-
+export default function InscriptionScreen() {
+  const [pseudo, setPseudo] = useState("");
+  const [message, setMessage] = useState("");
   const router = useRouter();
 
   const validerPseudo = async () => {
-    if (pseudo.trim() === "") {
-        setErreur("Veuillez entrer un pseudo");
-        return;
+    const pseudoSaisi = pseudo.trim();
+
+    if (pseudoSaisi === "") {
+      setMessage("Veuillez entrer un pseudo.");
+      return;
     }
+
+    setMessage("");
 
     try {
-        setErreur("");
-
-        const response = await inscription(pseudo);
-
-        setPseudo("");
-        router.push("/accueil");
-
+      await inscription(pseudoSaisi);
+      setPseudo("");
+      router.push("/accueil");
     } catch (error) {
-        setErreur("Erreur lors de l'inscription");
-        console.error(error);
+      setMessage(
+        error instanceof Error && error.message
+          ? error.message
+          : "Impossible de contacter le serveur.",
+      );
+      console.error("Erreur lors de l'inscription :", error);
     }
-};
+  };
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView>
+    <SafeAreaView>
+      <Text>Page d'inscription</Text>
 
-        <TextInput
-          placeholder="Entrez votre pseudo"
-          value={pseudo}
-          onChangeText={setPseudo}
-        />
+      <TextInput
+        placeholder="Entrez un pseudo"
+        value={pseudo}
+        onChangeText={setPseudo}
+      />
 
-        <Button
-          title="S'inscrire"
-          onPress={validerPseudo}
-        />
+      <Button title="S'inscrire" onPress={validerPseudo} />
 
-        <Text>{erreur}</Text>
+      <Text>{message}</Text>
 
-
-      </SafeAreaView>
+      <Link href="/">
+        <Text>Retour à l'accueil</Text>
+      </Link>
+    </SafeAreaView>
     </SafeAreaProvider>
   );
 }
