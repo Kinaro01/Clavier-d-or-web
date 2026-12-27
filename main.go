@@ -30,5 +30,5 @@ func main() {
 	router.PUT("/api/recommencertheme", routes.Restart_theme)
 	router.GET("/api/exportpdf", routes.ExportPDF)
 	
-    router.Run(":8080")
+    router.Run("0.0.0.0:8080")
 }
