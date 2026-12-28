@@ -82,10 +82,11 @@ export default function AccueilScreen() {
           onPress={() =>
             router.push({
               pathname: "/question",
-              // transmission de l'id de la save et l'id du theme vers la page des questions
+              // transmission de l'id de la save, l'id du theme et le nom du theme vers la page des questions
               params: {
                 id_sauvegarde,
                 id_theme: String(theme.id),
+                theme_nom: theme.nom,
               },
             })
           }
