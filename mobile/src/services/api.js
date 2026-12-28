@@ -95,9 +95,7 @@ export async function recommencerTheme(idSauvegarde, idTheme) {
 }
 
 
-// Export PDF
+// URL du PDF des résultats (le fichier est renvoyé par l'endpoint en binaire).
 export async function exportPDF(idParam, idThemeParam) {
-    return apiRequest(
-        `/api/exportpdf?id_sauvegarde=${encodeURIComponent(idParam)}&id_theme=${encodeURIComponent(idThemeParam)}`
-    );
+    return `${API_URL}/api/exportpdf?id_sauvegarde=${encodeURIComponent(idParam)}&id_theme=${encodeURIComponent(idThemeParam)}`;
 }
