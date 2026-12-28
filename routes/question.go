@@ -28,6 +28,11 @@ func AfficherQuestion(c *gin.Context) {
 	}
 
 	question := services.Rechercher_question(idSauvegarde, idTheme)
+	if question == nil {
+		// signale explicitement qu'il n'y a plus de question pour ce thème.
+		c.JSON(200, nil)
+		return
+	}
 
 	c.JSON(200, gin.H{
         "id": question.Id,
