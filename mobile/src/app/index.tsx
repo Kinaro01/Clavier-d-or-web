@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Button, Text, TextInput } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
 import { connexion } from "../services/api";
+import styleMobile from "../styles/styleMobile";
 
 export default function ConnexionScreen() {
   const [pseudo, setPseudo] = useState("");
@@ -44,26 +45,35 @@ export default function ConnexionScreen() {
 
   return (
     <SafeAreaProvider>
-    <SafeAreaView>
-      <Text>Bienvenue dans le Clavier d'or ! (Mobile)</Text>
-      <Text>Connexion</Text>
+      <SafeAreaView style={[styleMobile.body, styleMobile.connexionInscription, { flex: 1 }]}>
+        <View>
+          <Text style={styleMobile.titre}>Bienvenue dans le Clavier d'or !</Text>
+        </View>
 
-      <TextInput
-        placeholder="Entrez votre pseudo"
-        value={pseudo}
-        onChangeText={setPseudo}
-      />
+        <Text style={[styleMobile.h2, styleMobile.connexionInscriptionHeading]}>Connexion</Text>
 
-      <Button title="Se connecter" onPress={validerPseudo} />
+        <View style={styleMobile.champTexte}>
+          <TextInput
+            style={styleMobile.champPseudo}
+            placeholder="Entrez votre pseudo"
+            placeholderTextColor="#A0A0A0"
+            value={pseudo}
+            onChangeText={setPseudo}
+          />
 
-      <Text>{message}</Text>
+          <Pressable style={styleMobile.button} onPress={validerPseudo}>
+            <Text style={{ color: "#D4A359", fontSize: 16 }}>Se connecter</Text>
+          </Pressable>
+        </View>
 
-      <Link href="/inscription">
-        <Text>
-          Pas de compte ?<Text> Inscrivez vous</Text>
-        </Text>
-      </Link>
-    </SafeAreaView>
+        <Text style={[styleMobile.message, styleMobile.connexionInscriptionParagraph]}>{message}</Text>
+
+        <Link href="/inscription" style={styleMobile.link}>
+          <Text style={styleMobile.link}>
+            Pas de compte ?<Text style={styleMobile.linkSpan}> Inscrivez vous</Text>
+          </Text>
+        </Link>
+      </SafeAreaView>
     </SafeAreaProvider>
   );
 }
