@@ -217,7 +217,7 @@ const styleMobile = StyleSheet.create({
     gap: 5,
   },
   texteScoreTheme: {
-    color: '#D4A359',
+    color: '#D4AF70',
     fontSize: 13,
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
