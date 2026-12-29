@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
-import { Button, Text, View } from "react-native";
+﻿import { useCallback, useEffect, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { afficherQuestion, scoreTheme, verifierQuestion} from "../services/api";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { afficherQuestion, scoreTheme, verifierQuestion } from "../services/api";
+import styleMobile from "../styles/styleMobile";
 
 type Question = {
   type: string;
@@ -31,10 +32,9 @@ export default function QuestionScreen() {
   const [question, setQuestion] = useState<Question | null>(null);
   const [score, setScore] = useState<number | null>(null);
   const [indiceVisible, setIndiceVisible] = useState(false);
-  const [reponseChoisie, setReponseChoisie] = useState<LettreReponse | null>(
-    null,
-  );
+  const [reponseChoisie, setReponseChoisie] = useState<LettreReponse | null>(null);
   const [reponseCorrecte, setReponseCorrecte] = useState<boolean | null>(null);
+  const [reponseEnFocus, setReponseEnFocus] = useState<LettreReponse | null>(null);
   const [message, setMessage] = useState("");
   const [chargement, setChargement] = useState(false);
 
@@ -63,7 +63,7 @@ export default function QuestionScreen() {
 
     try {
       const data = await afficherQuestion(id_sauvegarde, id_theme);
-
+      
       // si toutes les réponses ont été répondu, renvoi vers la page de résultat
       if (data === null || data === undefined) {
         router.replace({
@@ -77,7 +77,6 @@ export default function QuestionScreen() {
       setReponseChoisie(null);
       setReponseCorrecte(null);
       setIndiceVisible(false);
-
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -141,66 +140,138 @@ export default function QuestionScreen() {
     await chargerScore();
   };
 
+  const indiceDesactive = indiceVisible || reponseChoisie !== null || chargement;
+
   return (
     <SafeAreaProvider>
-      <SafeAreaView>
-        <View>
-          <Text>Score thème : {score ?? "..."} / 100</Text>
-          <Text>Clavier d'or (Mobile)</Text>
-          <Button title="Retour au menu" onPress={retournerAuMenu} />
+      <Stack.Screen options={{ headerShown: false }} />
+      <SafeAreaView style={[styleMobile.body, { flex: 1 }]}>
+        <View style={styleMobile.enteteJeu}>
+          <View style={styleMobile.barreNavigationJeu}>
+            <Pressable
+              style={[styleMobile.boutonDeconnexion, styleMobile.boutonRetourJeuTopbar]}
+              onPress={retournerAuMenu}
+            >
+              <Text style={styleMobile.texteDeconnexion}>‹  Retour au menu</Text>
+            </Pressable>
+            <Text style={styleMobile.titreBarreJeu}>Jeu</Text>
+          </View>
         </View>
 
-        <View>
-          <Text>Thème : {theme_nom ?? ""}</Text>
-        </View>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={styleMobile.contenuJeu}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styleMobile.resumeJeu}>
+            <Text style={styleMobile.scoreBarreJeu}>
+              Score thème : {score ?? "..."} / 100
+            </Text>
+            <Text style={styleMobile.titreJeu}>Clavier d'or</Text>
+          </View>
 
-        {question ? (
-          <>
-            <View>
-              <Text>
-                Question {question.type ?? ""} : {question.nom ?? ""}
-              </Text>
-              {indiceVisible ? <Text>Indice : {question.indice ?? ""}</Text> : null}
-            </View>
+          <View style={styleMobile.center}>
+            <Text style={[styleMobile.h2, styleMobile.titreThemeQuestion]}>
+              Thème : {theme_nom ?? ""}
+            </Text>
+          </View>
 
-            <View>
-              {choix.map(({ lettre, texte }) => (
-                <View key={lettre}>
-                  <Button
-                    title={texte}
-                    onPress={() => void choisirReponse(lettre)}
-                    disabled={reponseChoisie !== null || chargement}
-                    color={
-                      lettre === reponseChoisie
-                        ? reponseCorrecte
-                          ? "#2e7d32"
-                          : "#c62828"
-                        : undefined
-                    }
-                  />
+          {question ? (
+            <>
+              <View style={styleMobile.center}>
+                <View style={styleMobile.cardQuestion}>
+                  <Text style={styleMobile.question}>
+                    Question <Text style={styleMobile.typeQuestion}>{question.type ?? ""}</Text>
+                    {" : "}{question.nom ?? ""}
+                  </Text>
+                  {indiceVisible ? (
+                    <Text style={styleMobile.indice}>Indice : {question.indice ?? ""}</Text>
+                  ) : null}
                 </View>
-              ))}
-            </View>
+              </View>
 
-            {reponseChoisie ? (
-              <Button
-                title="Question suivante"
-                onPress={() => void questionSuivante()}
-                disabled={chargement}
-              />
-            ) : null}
+              <View style={styleMobile.reponses}>
+                {choix.map(({ lettre, texte }) => {
+                  const estSelectionnee = lettre === reponseChoisie;
+                  const estEnFocus = lettre === reponseEnFocus;
+                  const styleResultat = estSelectionnee
+                    ? reponseCorrecte
+                      ? styleMobile.reponseCorrecte
+                      : styleMobile.reponseIncorrecte
+                    : undefined;
 
-            <Button
-              title="Indice"
-              onPress={() => setIndiceVisible(true)}
-              disabled={indiceVisible || reponseChoisie !== null || chargement}
-            />
-          </>
-        ) : chargement ? (
-          <Text>Chargement de la question…</Text>
-        ) : null}
+                  return (
+                    <Pressable
+                      key={lettre}
+                      style={({ pressed }) => [
+                        styleMobile.btnReponse,
+                        styleResultat,
+                        estEnFocus ? styleMobile.reponseFocus : undefined,
+                        pressed ? styleMobile.reponsePresse : undefined,
+                      ]}
+                      onPress={() => void choisirReponse(lettre)}
+                      onFocus={() => setReponseEnFocus(lettre)}
+                      onBlur={() => setReponseEnFocus(null)}
+                      disabled={reponseChoisie !== null || chargement}
+                      accessibilityRole="button"
+                      accessibilityState={{
+                        disabled: reponseChoisie !== null || chargement,
+                        selected: estSelectionnee,
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styleMobile.texteReponse,
+                          estSelectionnee ? { color: "#F5F1E8" } : undefined,
+                        ]}
+                      >
+                        {texte}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
 
-        {message ? <Text>{message}</Text> : null}
+              {reponseChoisie ? (
+                <View style={styleMobile.zoneQuestionSuivante}>
+                  <Pressable
+                    style={styleMobile.button}
+                    onPress={() => void questionSuivante()}
+                    disabled={chargement}
+                  >
+                    <Text style={{ color: "#D4A359", fontSize: 16 }}>
+                      Question suivante
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </>
+          ) : chargement ? (
+            <Text style={styleMobile.question}>Chargement de la question…</Text>
+          ) : null}
+
+          {message ? <Text style={styleMobile.message}>{message}</Text> : null}
+        </ScrollView>
+
+        <View style={styleMobile.piedQuestion}>
+          <Pressable
+            style={[
+              styleMobile.btnIndice,
+              indiceDesactive ? styleMobile.btnIndiceDisabled : undefined,
+            ]}
+            onPress={() => setIndiceVisible(true)}
+            disabled={indiceDesactive}
+          >
+            <Text
+              style={[
+                styleMobile.texteBoutonIndice,
+                indiceDesactive ? { color: "#666666" } : undefined,
+              ]}
+            >
+              Indice
+            </Text>
+          </Pressable>
+        </View>
       </SafeAreaView>
     </SafeAreaProvider>
   );
