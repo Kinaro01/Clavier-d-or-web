@@ -435,6 +435,33 @@ const styleMobile = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 15,
   },
+  ecranResultat: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+  },
+  texteScoreFinal: {
+    color: '#ffffff',
+    fontSize: 22,
+    textAlign: 'center',
+    marginTop: 8,
+    fontVariant: ['tabular-nums'],
+  },
+  boutonsResultat: {
+    width: '100%',
+    maxWidth: 320,
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 18,
+  },
+  texteBoutonResultat: {
+    color: '#D4A359',
+    fontSize: 16,
+  },
 });
 
 export default styleMobile;

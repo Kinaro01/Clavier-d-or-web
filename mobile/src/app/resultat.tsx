@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
-import { Button, Text, View } from "react-native";
+﻿import { useCallback, useEffect, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { exportPDF, recommencerTheme, scoreTheme } from "../services/api";
+import styleMobile from "../styles/styleMobile";
 
 export default function ResultatScreen() {
   const { id_sauvegarde, id_theme, theme_nom } = useLocalSearchParams<{
@@ -95,31 +96,39 @@ export default function ResultatScreen() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView>
-        <View>
-          <Text>Clavier d'or (Mobile)</Text>
-        </View>
+      <Stack.Screen options={{ headerShown: false }} />
+      <SafeAreaView style={[styleMobile.body, styleMobile.ecranResultat]}>
+        <Text style={styleMobile.titre}>Clavier d'or</Text>
 
-        <View>
-          <Text>Fin de partie !</Text>
-        </View>
+        <Text style={styleMobile.h2}>Fin de partie !</Text>
 
-        <View>
-          {theme_nom ? <Text>Thème : {theme_nom}</Text> : null}
-          <Text>Score final du thème : {score ?? "..."}</Text>
-        </View>
+        <Text style={styleMobile.texteScoreFinal}>
+          Score final du thème : {score ?? "..."} / 100
+        </Text>
 
-        <View>
-          <Button
-            title="Recommencer"
+        <View style={styleMobile.boutonsResultat}>
+          <Pressable
+            style={[styleMobile.button, styleMobile.btnResultatButton]}
             onPress={() => void recommencer()}
             disabled={chargement}
-          />
-          <Button title="Retour au menu" onPress={retournerAuMenu} />
-          <Button title="Exporter en PDF" onPress={() => void exporterPDF()} />
+          >
+            <Text style={styleMobile.texteBoutonResultat}>Recommencer</Text>
+          </Pressable>
+          <Pressable
+            style={[styleMobile.button, styleMobile.btnResultatButton]}
+            onPress={retournerAuMenu}
+          >
+            <Text style={styleMobile.texteBoutonResultat}>Retour au menu</Text>
+          </Pressable>
+          <Pressable
+            style={[styleMobile.button, styleMobile.btnResultatButton]}
+            onPress={() => void exporterPDF()}
+          >
+            <Text style={styleMobile.texteBoutonResultat}>Exporter en PDF</Text>
+          </Pressable>
         </View>
 
-        {message ? <Text>{message}</Text> : null}
+        {message ? <Text style={styleMobile.message}>{message}</Text> : null}
       </SafeAreaView>
     </SafeAreaProvider>
   );
