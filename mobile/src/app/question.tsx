@@ -146,7 +146,7 @@ export default function QuestionScreen() {
       <SafeAreaView>
         <View>
           <Text>Score thème : {score ?? "..."} / 100</Text>
-          <Text>Clavier d'or</Text>
+          <Text>Clavier d'or (Mobile)</Text>
           <Button title="Retour au menu" onPress={retournerAuMenu} />
         </View>
 
