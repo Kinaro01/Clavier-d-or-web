@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { Button, Text, TextInput } from "react-native";
+﻿import { useState } from "react";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
 import { inscription } from "../services/api";
+import styleMobile from "../styles/styleMobile";
 
 export default function InscriptionScreen() {
   const [pseudo, setPseudo] = useState("");
@@ -24,7 +25,7 @@ export default function InscriptionScreen() {
       setPseudo("");
       router.push({
         pathname: "/accueil",
-        // transmission de l'id de la save vers la page d'accueil 
+        // transmission de l'id de la save vers la page d'accueil
         params: { id_sauvegarde: String(data.id_sauvegarde) },
       });
     } catch (error) {
@@ -39,23 +40,33 @@ export default function InscriptionScreen() {
 
   return (
     <SafeAreaProvider>
-    <SafeAreaView>
-      <Text>Page d'inscription</Text>
+      <SafeAreaView style={[styleMobile.body, styleMobile.connexionInscription, { flex: 1 }]}>
+        <Text style={[styleMobile.h2, styleMobile.connexionInscriptionHeading]}>
+          Page d'inscription
+        </Text>
 
-      <TextInput
-        placeholder="Entrez un pseudo"
-        value={pseudo}
-        onChangeText={setPseudo}
-      />
+        <View style={styleMobile.champTexte}>
+          <TextInput
+            style={styleMobile.champPseudo}
+            placeholder="Entrez un pseudo"
+            placeholderTextColor="#A0A0A0"
+            value={pseudo}
+            onChangeText={setPseudo}
+          />
 
-      <Button title="S'inscrire" onPress={validerPseudo} />
+          <Pressable style={styleMobile.button} onPress={validerPseudo}>
+            <Text style={{ color: "#D4A359", fontSize: 16 }}>S'inscrire</Text>
+          </Pressable>
+        </View>
 
-      <Text>{message}</Text>
+        <Text style={[styleMobile.message, styleMobile.connexionInscriptionParagraph]}>
+          {message}
+        </Text>
 
-      <Link href="/">
-        <Text>Retour à l'accueil</Text>
-      </Link>
-    </SafeAreaView>
+        <Link href="/" style={styleMobile.link}>
+          <Text style={styleMobile.link}>Retour à l'accueil</Text>
+        </Link>
+      </SafeAreaView>
     </SafeAreaProvider>
   );
 }
